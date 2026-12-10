@@ -60,10 +60,10 @@ def make_figure2() -> None:
     hs = r2["budget_hop_split"]["qwen_new_validation"]
     # Extract exact estimates & 95% CIs
     buckets = [
-        ("Single-hop\n$d=0$", "single", "zero", "99 seats\n11 fix"),
-        ("Single-hop\n$d\\geq 1$", "single", "searched", "36 seats\n0 fix"),
-        ("Multi-hop\n$d=0$", "multi", "zero", "72 seats\n0 fix"),
-        ("Multi-hop\n$d\\geq 1$", "multi", "searched", "63 seats\n1 fix"),
+        ("Single-hop\n$d=0$", "single", "zero", "99s, 11 fix\n+8.06/rev"),
+        ("Single-hop\n$d\\geq 1$", "single", "searched", "36s, 0 fix\n+1.4–2.0/rev"),
+        ("Multi-hop\n$d=0$", "multi", "zero", "72s, 0 fix\n+1.08/rev"),
+        ("Multi-hop\n$d\\geq 1$", "multi", "searched", "63s, 1 fix\n+0.3–1.8/rev"),
     ]
     vals_b, lo_b, hi_b = [], [], []
     for _, h_k, d_k, _ in buckets:
@@ -105,10 +105,11 @@ def make_figure2() -> None:
         ax2.text(bar.get_x() + bar.get_width() / 2, top_y, f"{v:+.2f}",
                  ha="center", va="bottom", fontsize=7.2, fontweight="bold" if idx == 0 else "normal")
         ax2.text(bar.get_x() + bar.get_width() / 2, -0.145, note,
-                 ha="center", va="top", fontsize=6.3, color="#444444", linespacing=1.08)
+                 ha="center", va="top", fontsize=5.8, color="#333333", linespacing=1.10)
     ax2.set_xticks(x)
     ax2.set_xticklabels([b[0] for b in buckets], fontsize=7.2)
-    ax2.set_ylim(-0.31, 0.72)
+    ax2.set_xlim(-0.64, 3.60)
+    ax2.set_ylim(-0.35, 0.72)
     ax2.set_ylabel("Macro-F1 contrib. (pts)")
     ax2.set_title("(b) 10% Retrieve$-$Keep (New val., $+0.40$)", fontweight="bold", pad=5)
     ax2.grid(axis="y", linestyle=":", alpha=0.45, linewidth=0.5)
@@ -132,7 +133,7 @@ def make_figure3() -> None:
         ("short_q_hide", "Hide, short\n(direct RAG, 6 tok)", "#56B4E9", "s", (12.6, 0.44), "center"),
         ("thinking_q_show", "Show, thinking\n(550 tok)", "#0072B2", "D", (2.9, 3.08), "center"),
         ("thinking_q_hide", "Hide, thinking\n(566 tok)", "#3B5998", "^", (8.2, 3.30), "center"),
-        ("pre_forced_searchr1", "Force search\n(38 tok)", "#D55E00", "P", (15.5, 3.08), "right"),
+        ("pre_forced_searchr1", "Force search\n(38 tok)", "#D55E00", "P", (17.2, 2.95), "left"),
     ]
 
     fig, ax = plt.subplots(figsize=(3.32, 2.34))
@@ -170,7 +171,21 @@ def make_figure3() -> None:
     ax.text((x_s + x_h) / 2, y_s - 0.12, "similar F1 (+0.05)\n4.2$\\times$ fewer breaks",
             ha="center", va="top", fontsize=6.0, color="#007A57", style="italic", linespacing=1.08)
 
-    ax.set_xlim(-0.8, 18.0)
+    # Off-axis reference marker for E2E Prompt: always search (+2.01 F1, 40.0 brk/1k overall)
+    ax.plot([17.4, 22.4], [2.01, 2.01], linestyle=":", color="#CC3311", linewidth=0.9, zorder=2)
+    ax.annotate(
+        "", xy=(22.85, 2.01), xytext=(21.5, 2.01),
+        arrowprops=dict(arrowstyle="-|>", color="#CC3311", lw=1.2),
+        zorder=5,
+    )
+    ax.text(
+        22.55, 1.32, "Always-search\nprompt (+2.01;\n40.0 brk/1k $\\rightarrow$)",
+        ha="right", va="center", fontsize=5.7, color="#A82010",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFF5F3", edgecolor="#CC3311", lw=0.6),
+        linespacing=1.08, zorder=5,
+    )
+
+    ax.set_xlim(-0.8, 23.1)
     ax.set_ylim(-0.22, 3.82)
     ax.set_xlabel("Broken correct answers per 1,000 Qs (safer $\\leftarrow$)")
     ax.set_ylabel("Macro-F1 gain vs. Keep (pts)")

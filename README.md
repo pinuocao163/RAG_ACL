@@ -40,7 +40,7 @@ This repository contains the core multi-step search agent harness, paired counte
 
 ## Quick Start: CPU Table Verification
 
-Given archived per-question JSONL outputs (`eval_runs/par_acl2027` and `eval_runs/par_native_controls`), all **117 printed cells** across Tables 2, 3a, 3b, 4, A2b, A4b, A8, and A9 recompute deterministically on CPU with zero GPU usage:
+Given archived per-question JSONL outputs (`eval_runs/par_acl2027` and `eval_runs/par_native_controls`), all **126 printed cells** across Tables 2, 3a, 3b, 4, A2b, A4b, A8, and A9 recompute deterministically on CPU with zero GPU usage:
 
 ```bash
 pip install -r requirements-cpu.txt
@@ -66,11 +66,11 @@ All experiment scripts share the same `rag_env` Search-R1 loop (`vllm==0.10.1`, 
 | §4.1, Table A2b | `run_par_equal_unseen_newval.py` | Equal-3 unseen-passage control on searched unmatched stops (top-40 `Q` top-up) |
 | §4.3, Table 3a, Table A6 | `run_par_depth0_followup_2x2.py`, `run_par_depth0_bridge_2x2.py`, `prepare_par_depth0_bm25.py` | Zero-search $2{\times}2$ first-search intervention with lower-ranked `Q`, bridge-query, and BM25 follow-ups |
 | §4.3, Table 3b, Table A4b | `run_par_depth0_runtime_newval.py`, `run_par_knowledge_only_control.py`, `run_par_always_search_prompt.py`, `run_par_sampled_thinking_200.py` | Deployable zero-search runtime triggers (`Show`/`Hide`, short/thinking), knowledge-only control, prompt-level always-search E2E baseline, and sampled thinking check (`T=0.6`) |
-| §5, Table A7 | `run_par_search_r1_validation.py`, `run_par_ppo_self_review.py`, `run_par_qwen25_base_review.py`, `run_par_query_rewrite_control.py`, `run_par_dual_model_guard_audit.py` | Search-R1 Trained validation (1,800 Qs), 3-rung reviewer ladder, history-only query rewriting, and blinded dual-LLM audits |
+| §5, Table A7 | `run_par_search_r1_validation.py`, `run_par_ppo_self_review.py`, `run_par_qwen25_base_review.py`, `run_par_query_rewrite_control.py`, `run_par_dual_model_guard_audit.py`, `run_par_semantic_break_audit.py` | Search-R1 Trained validation (1,800 Qs), 3-rung reviewer ladder, history-only query rewriting, blinded dual-LLM relation & semantic break audits |
 | §6, Table 4 | `analyze_par_reviewer_diagnostics.py`, `analyze_par_trained_robustness.py` | Matched-cap (10% review / 5% retrieval) heuristic, transferred Ridge, and cross-fitted in-domain tree routers |
 | App. D | `run_par_scale_14b.py` | 14B scale replication (`Qwen3-14B` & `Qwen2.5-14B-Instruct`) |
 | App. G, Table A8 | `run_par_multirun_newval500.py` | Three independent greedy vLLM runs of Original vs. Always-search + paired PAR on 500 locked questions |
-| App. G, Table A9 | `run_par_cross_family_500.py`, `run_par_mistral_ext_review.py` | Cross-family & cross-scale replication (`Qwen3-4B`, `InternLM3-8B-Instruct`, `Mistral-7B-Instruct-v0.3` self & external `Qwen3-8B` review) |
+| App. G, Table A9 | `run_par_cross_family_500.py`, `run_par_mistral_concise_self.py`, `run_par_mistral_ext_review.py` | Cross-family & cross-scale replication (`Qwen3-4B`, `InternLM3-8B-Instruct`, `Mistral-7B-Instruct-v0.3` default self, controlled concise self, and external `Qwen3-8B` review) |
 | Figures 1–3 | `make_acl2027_figures.py` | Regenerates all manuscript figures |
 
 ---

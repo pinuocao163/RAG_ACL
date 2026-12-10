@@ -157,7 +157,35 @@ def tableA2b(runs: Path, native: Path) -> int:
         }, datasets(pr, sub))
         rows += [(f"A2b {name} Eq3 T-R", pts(eff["Eq3 T-R"]), p_tr),
                  (f"A2b {name} Eq3-Std", pts(eff["Eq3-Std"]), p_diff)]
-    print("Table A2b (Equal-3 unseen-passage control + 270-seat budgeted check)")
+
+    # Qwen3-8B history-conditioned query rewriting (RW) on same 317 searched stops + exact 270 seats
+    import json as _json
+    rw_rev = {}
+    with (runs / "query_rewrite_control/reviews.jsonl").open(encoding="utf-8") as fh:
+        for line in fh:
+            rec = _json.loads(line)
+            if rec.get("cohort") == "new_qwen" or rec.get("qid", "").startswith("new_qwen"):
+                q = rec["qid"].split("::")[-1]
+                rec["qid"] = q
+                rw_rev[q] = rec
+    rw_all = dict(rt)
+    rw_all.update(rw_rev)
+    s_rw = score_answers(pr, rw_all)
+    eff_rw270 = paired_effects({
+        "RW T-K": {q: s_rw[q]["f1"] if q in seats else 0.0 for q in ids},
+        "RW-Q": {q: s_rw[q]["f1"] - s_rt[q]["f1"] if q in seats else 0.0 for q in ids},
+    }, ds_all)
+    eff_rw317 = paired_effects({
+        "RW T-R": {q: s_rw[q]["f1"] - s_rr[q]["f1"] for q in srch},
+        "RW-Q": {q: s_rw[q]["f1"] - s_rt[q]["f1"] for q in srch},
+    }, datasets(pr, srch))
+    rows += [
+        ("270-seat all RW T-K", pts(eff_rw270["RW T-K"]), 0.35),
+        ("270-seat all RW-Q", pts(eff_rw270["RW-Q"]), -0.04),
+        ("317 searched RW T-R", pts(eff_rw317["RW T-R"]), 1.56),
+        ("317 searched RW-Q", pts(eff_rw317["RW-Q"]), 0.68),
+    ]
+    print("Table A2b (Equal-3 unseen-passage + Qwen3-8B RW control + 270-seat budgeted check)")
     return check(rows)
 
 
@@ -294,6 +322,7 @@ def tableA9(runs: Path, native: Path) -> int:
         ("qwen3_4b", "qwen3_4b", 40.99, 0.00, 1.04, 0.00, 0.20, -0.16),
         ("internlm3_8b", "internlm3_8b", 43.55, -0.20, None, 0.00, 0.00, 0.00),
         ("mistral_7b", "mistral_7b", 33.95, -1.03, 0.18, 0.33, -2.49, -1.61),
+        ("mistral_7b", "mistral_7b_concise_self", None, 0.14, 1.10, 2.33, 1.88, 1.52),
         ("mistral_7b", "mistral_7b_ext_qwen3", None, 0.61, 5.29, 2.87, 3.29, 4.14),
     ]
     for base_tag, rev_tag, p_bf1, p_tk, p_c0, p_cs, p_sh, p_hi in specs:
